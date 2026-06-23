@@ -5,17 +5,19 @@
 [![Gmail](https://img.shields.io/badge/Gmail-API-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](https://developers.google.com/gmail/api)
 [![Telegram](https://img.shields.io/badge/Telegram-inline%20actions-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://core.telegram.org/bots)
 [![Gemini](https://img.shields.io/badge/Gemini-draft%20replies-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![Pixel Tracking](https://img.shields.io/badge/Pixel%20tracking-reply%20telemetry-62d9ff?style=for-the-badge)](docs/pixel-tracker-research.md)
 [![Cloudflare](https://img.shields.io/badge/Cloudflare-optional%20worker-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
 [![License](https://img.shields.io/github/license/MN-company/GlassyReply?style=for-the-badge)](LICENSE)
 
-**A one-user Gmail triage assistant controlled from Telegram.**
+**A one-user Gmail triage assistant with Gemini drafts and self-hosted reply telemetry.**
 
 GlassyReply watches Gmail, forwards new inbox messages to Telegram, generates
 Gemini-assisted reply drafts, and lets the owner act from inline keyboards:
 send, save draft, trash, star, label, forward, and download attachments.
 
 The project is built for personal email operations: fast triage, quick reply
-drafting, private configuration, and deployment on a small self-hosted runtime.
+drafting, private configuration, delivery feedback, and deployment on a small
+self-hosted runtime.
 
 ## What it solves
 
@@ -24,7 +26,8 @@ drafting, private configuration, and deployment on a small self-hosted runtime.
 - Keep actions explicit through owner-only inline buttons
 - Configure the bot from Telegram or a signed private dashboard
 - Run locally, in Docker, or on Fly.io with persistent SQLite state
-- Optionally attach self-hosted telemetry to outbound HTML drafts
+- Attach self-hosted pixel telemetry to outbound HTML drafts
+- Separate noisy proxy fetches from likely human opens using confidence scoring
 
 ## Architecture
 
@@ -35,7 +38,8 @@ flowchart LR
     B --> D["Gemini API"]
     B --> E["SQLite state"]
     B --> F["Private dashboard"]
-    B --> G["Optional tracking routes"]
+    B --> G["Signed pixel routes"]
+    G --> H["Open confidence scoring"]
 ```
 
 ## Core capabilities
@@ -49,8 +53,10 @@ flowchart LR
 - Guided setup through `/setup`
 - Private signed dashboard for runtime configuration
 - SQLite persistence for settings, Gmail state, and pending follow-ups
+- Reply telemetry with signed image, CSS background, dark-mode, and font routes
+- Telegram stats that separate proxy fetches, likely human opens, and reopens
 - Docker and Fly.io deployment support
-- Optional Cloudflare Worker for external tracking experiments
+- Optional Cloudflare Worker for separate edge-hosted tracking experiments
 
 ## Technical foundation
 
@@ -59,7 +65,9 @@ flowchart LR
 - **Mail layer**: Gmail API + OAuth Web client
 - **AI layer**: Gemini API
 - **Web layer**: Quart routes for landing, dashboard, OAuth callback, health,
-  Gmail push, and optional telemetry
+  Gmail push, and pixel telemetry
+- **Telemetry layer**: signed tracking tokens, multi-route pixels, confidence
+  scoring, proxy classification, optional Worker mode
 - **State**: SQLite and local JSON token files
 - **Deploy**: Docker, Docker Compose, Fly.io, optional Cloudflare Worker
 - **Tests**: Python unit tests and Worker dry-run checks
@@ -116,11 +124,33 @@ docker compose up --build
 GlassyReply can run on Fly with a persistent volume mounted at `/app/data`.
 The bot supports polling, webhook mode, Gmail Push wake-up, and health checks.
 
-## Optional telemetry
+## Pixel tracking and reply telemetry
 
-GlassyReply includes an optional tracking lab for outbound HTML drafts. It is
-designed as a self-hosted experiment with signed URLs, confidence scoring, and
-clear separation between proxy fetches and likely human opens.
+GlassyReply includes a self-hosted telemetry layer for outbound HTML replies.
+The goal is not to pretend that email opens are perfect truth; the goal is to
+extract useful delivery feedback from a messy environment where Gmail image
+proxy, Apple Mail Privacy Protection, security scanners, and real humans can
+all fetch remote assets.
+
+The telemetry system supports:
+
+- signed pixel URLs so events cannot be spoofed casually
+- same-app tracking routes on Fly:
+  - `/track/img/...`
+  - `/track/bg/...`
+  - `/track/dark/...`
+  - `/track/font/...`
+- optional Cloudflare Worker mode for a separate edge-hosted tracker
+- webhook-secret validation before parsing telemetry events
+- confidence scoring for likely human opens
+- separation between proxy fetches, probable opens, and probable reopens
+- readable timestamps using the configured timezone
+- Telegram-side stats for tracked drafts
+
+Tracked replies are handled carefully: the draft can be edited cleanly first,
+then sent with tracking only when the owner explicitly chooses the tracked send
+flow from Telegram. This avoids counting the owner's own Gmail draft editing as
+an open event.
 
 This feature should be used carefully and only in contexts where tracking is
 allowed and appropriate.

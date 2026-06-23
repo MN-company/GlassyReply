@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GlassyReply - Gmail triage from Telegram</title>
-  <meta name="description" content="GlassyReply is a one-user Gmail triage assistant controlled from Telegram, with Gemini-powered draft replies and a private dashboard.">
+  <title>GlassyReply - Gmail triage and reply telemetry</title>
+  <meta name="description" content="GlassyReply is a one-user Gmail triage assistant controlled from Telegram, with Gemini drafts, signed pixel tracking, confidence scoring, and a private dashboard.">
   <style>
     :root{
       color-scheme:dark;
@@ -59,9 +59,13 @@
     .card{background:rgba(13,24,36,.78);border:1px solid rgba(37,57,79,.92);border-radius:10px;padding:22px}
     .card h3{margin:0 0 8px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:14px}
     .icon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;margin-bottom:14px;background:rgba(98,217,255,.12);color:var(--cyan);font-weight:900}
+    .telemetry{display:grid;grid-template-columns:minmax(0,.95fr) minmax(360px,1fr);gap:32px;align-items:center}
+    .telemetry-box{background:#0d1824;border:1px solid #30465f;border-radius:14px;padding:20px}
+    .signal{display:flex;align-items:center;justify-content:space-between;border:1px solid #26394f;border-radius:9px;padding:12px;margin-bottom:10px;color:var(--muted);font-size:13px}
+    .signal strong{color:var(--green)}.signal:nth-child(2) strong{color:var(--cyan)}.signal:nth-child(3) strong{color:var(--violet)}.signal:nth-child(4) strong{color:var(--red)}
     .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:center}.node{background:#0d1824;border:1px solid #30465f;border-radius:12px;padding:20px;min-height:126px}.node small{display:block;color:var(--muted);margin-bottom:8px}.node strong{font-size:18px}.arrow{color:var(--cyan);font-size:28px}
     footer{padding:40px 0;color:var(--muted);border-top:1px solid rgba(37,57,79,.72)}.footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-    @media(max-width:900px){.hero-grid,.grid,.flow{grid-template-columns:1fr}.mock{min-height:620px}.telegram,.dashboard{position:relative;width:100%;left:auto;right:auto;top:auto;bottom:auto;margin-bottom:18px}.nav-links{display:none}.arrow{transform:rotate(90deg);justify-self:center}}
+    @media(max-width:900px){.hero-grid,.grid,.flow,.telemetry{grid-template-columns:1fr}.mock{min-height:620px}.telegram,.dashboard{position:relative;width:100%;left:auto;right:auto;top:auto;bottom:auto;margin-bottom:18px}.nav-links{display:none}.arrow{transform:rotate(90deg);justify-self:center}}
   </style>
 </head>
 <body>
@@ -70,6 +74,7 @@
       <a class="brand" href="#"><span class="mark">G</span>GlassyReply</a>
       <div class="nav-links">
         <a href="#features">Features</a>
+        <a href="#telemetry">Pixel tracking</a>
         <a href="#architecture">Architecture</a>
         <a href="#security">Security</a>
         <a class="btn" href="https://github.com/MN-company/GlassyReply">GitHub</a>
@@ -80,9 +85,9 @@
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow"><span class="pulse"></span>Gmail triage from Telegram</div>
+        <div class="eyebrow"><span class="pulse"></span>Gmail triage + reply telemetry</div>
         <h1>Reply faster without living inside your inbox.</h1>
-        <p class="lead">GlassyReply forwards new Gmail messages to Telegram, drafts replies with Gemini, and keeps actions explicit through owner-only inline controls.</p>
+        <p class="lead">GlassyReply forwards Gmail messages to Telegram, drafts replies with Gemini, and adds signed pixel tracking so outbound replies can report useful open signals.</p>
         <div class="actions">
           <a class="btn primary" href="https://github.com/MN-company/GlassyReply">View on GitHub</a>
           <a class="btn" href="#architecture">See architecture</a>
@@ -91,8 +96,9 @@
           <span class="pill">Gmail API</span>
           <span class="pill">Telegram bot</span>
           <span class="pill">Gemini drafts</span>
+          <span class="pill">Pixel tracking</span>
+          <span class="pill">Confidence scoring</span>
           <span class="pill">Private dashboard</span>
-          <span class="pill">SQLite state</span>
         </div>
       </div>
       <div class="mock">
@@ -100,15 +106,15 @@
           <div class="dash-title">Private dashboard</div>
           <div class="row"><span>Gmail</span><strong>connected</strong></div>
           <div class="row"><span>Gemini</span><strong>ready</strong></div>
+          <div class="row"><span>Pixel tracking</span><strong>armed</strong></div>
           <div class="row"><span>Owner</span><strong>verified</strong></div>
-          <div class="row"><span>Mode</span><strong>polling</strong></div>
         </div>
         <div class="telegram">
           <div class="top"><span class="avatar"></span><strong>GlassyReply Bot</strong></div>
           <div class="chat">
             <div class="bubble"><small>NEW EMAIL</small><p>Subject, sender, summary, attachments, and suggested next action.</p></div>
             <div class="bubble"><small>GEMINI DRAFT</small><p>Polished reply generated from message context and owner preferences.</p></div>
-            <div class="buttons"><span>Send</span><span>Save draft</span><span>Star</span><span>Forward</span></div>
+            <div class="buttons"><span>Send tracked</span><span>Stats</span><span>Save draft</span><span>Forward</span></div>
           </div>
         </div>
       </div>
@@ -127,7 +133,23 @@
         <article class="card"><div class="icon">D</div><h3>Signed dashboard</h3><p>Private time-limited dashboard links keep configuration editable without exposing admin routes.</p></article>
         <article class="card"><div class="icon">P</div><h3>Push or polling</h3><p>Supports Gmail Push wake-up where available and polling fallback for simple deployments.</p></article>
         <article class="card"><div class="icon">S</div><h3>Persistent state</h3><p>SQLite stores settings, Gmail state, pending follow-ups, and runtime configuration across restarts.</p></article>
-        <article class="card"><div class="icon">T</div><h3>Optional telemetry</h3><p>Self-hosted tracking experiments are signed, separated from core mail flow, and treated as optional.</p></article>
+        <article class="card"><div class="icon">T</div><h3>Reply telemetry</h3><p>Signed pixel routes report proxy fetches, likely human opens, reopens, and confidence scores back to Telegram.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="telemetry">
+    <div class="wrap telemetry">
+      <div class="section-head" style="margin-bottom:0">
+        <h2>Pixel tracking built like a signal system, not a vanity counter</h2>
+        <p>Email opens are messy. Gmail proxies images, Apple Mail can preload remote assets, and scanners can touch links before a human does. GlassyReply treats every fetch as evidence, then classifies it by confidence.</p>
+      </div>
+      <div class="telemetry-box">
+        <div class="signal"><span>Signed image pixel</span><strong>/track/img</strong></div>
+        <div class="signal"><span>CSS background probe</span><strong>/track/bg</strong></div>
+        <div class="signal"><span>Dark-mode probe</span><strong>/track/dark</strong></div>
+        <div class="signal"><span>Font fetch probe</span><strong>/track/font</strong></div>
+        <div class="signal"><span>Telegram stats</span><strong>opens + confidence</strong></div>
       </div>
     </div>
   </section>
@@ -136,12 +158,12 @@
     <div class="wrap">
       <div class="section-head">
         <h2>Architecture</h2>
-        <p>A small personal automation stack: Gmail for source data, Telegram for control, Gemini for drafts, SQLite for memory.</p>
+        <p>A small personal automation stack: Gmail for source data, Telegram for control, Gemini for drafts, SQLite for memory, and signed routes for reply telemetry.</p>
       </div>
       <div class="flow">
         <div class="node"><small>Inbox source</small><strong>Gmail API</strong><p>OAuth, messages, labels, drafts, actions, push history.</p></div>
         <div class="arrow">→</div>
-        <div class="node"><small>Runtime</small><strong>Python bot</strong><p>Telegram handlers, Quart routes, SQLite state, setup flow.</p></div>
+        <div class="node"><small>Runtime</small><strong>Python bot</strong><p>Telegram handlers, Quart routes, pixel routes, SQLite state, setup flow.</p></div>
         <div class="arrow">→</div>
         <div class="node"><small>Control surface</small><strong>Telegram owner</strong><p>Inline actions, draft review, configuration, attachments.</p></div>
       </div>
@@ -152,7 +174,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2>Designed for one owner</h2>
-        <p>Owner-only handlers, signed dashboard links, webhook secrets, signed telemetry tokens, and local persistent state keep the scope intentionally narrow.</p>
+        <p>Owner-only handlers, signed dashboard links, webhook secrets, signed telemetry tokens, and explicit tracked-send controls keep the scope intentionally narrow.</p>
       </div>
       <a class="btn primary" href="https://github.com/MN-company/GlassyReply">Read the README</a>
     </div>
