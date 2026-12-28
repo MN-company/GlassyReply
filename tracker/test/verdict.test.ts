@@ -57,7 +57,7 @@ test("Apple preload stays undeterminable, a real open elsewhere wins", () => {
 });
 
 test("direct hits seconds after sending are treated as gateway scans", () => {
-  assert.equal(run([ev(3 * S, "direct")]).status, "prefetched");
+  assert.equal(run([ev(8 * S, "direct")]).status, "prefetched");
   assert.equal(run([ev(5 * MIN, "direct")]).status, "opened");
 });
 
@@ -77,4 +77,12 @@ test("fresh events wait until a self-view report could have arrived", () => {
   const events = [ev(HOUR, "proxy_open")];
   assert.equal(run(events, [], SENT + HOUR + 5 * S).status, "none");
   assert.equal(run(events, [], SENT + HOUR + 31 * S).status, "opened");
+});
+
+test("fetches before the message can have been delivered are ignored", () => {
+  // Live Gmail test, 28 December 2026: two fetches while composing, the open 54 seconds after sending.
+  const live = run([ev(-13 * S, "proxy_open"), ev(-10 * S, "proxy_open"), ev(54 * S, "proxy_open")]);
+  assert.equal(live.opens, 1);
+  assert.equal(live.firstOpenAt, SENT + 54 * S);
+  assert.equal(run([ev(2 * S, "proxy_open")]).status, "none");
 });

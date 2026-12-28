@@ -19,6 +19,11 @@ const MINUTE = 60 * SECOND;
 
 /** Wait this long before judging an event, so the extension can report "that was me". */
 const SETTLE = 30 * SECOND;
+/**
+ * Gmail's proxy also fetches images while a message is being written (seen in a live test), and
+ * its shortest "Undo send" delay is 5 seconds, so nobody can have opened the message before this.
+ */
+const DELIVERY_DELAY = 5 * SECOND;
 /** Possible opens this close to one of the sender's own views belong to the sender. */
 const SELF_BEFORE = 20 * SECOND;
 const SELF_AFTER = 60 * SECOND;
@@ -50,6 +55,7 @@ export function verdict(input: { sentAt: number; events: TrackEvent[]; selfViews
   const { sentAt, selfViews, now } = input;
   const usable = input.events
     .filter((e) => now - e.at >= SETTLE)
+    .filter((e) => e.kind === "automated" || e.at - sentAt >= DELIVERY_DELAY)
     .filter((e) => e.kind === "automated" || !selfViews.some((view) => e.at >= view - SELF_BEFORE && e.at <= view + SELF_AFTER))
     .sort((a, b) => a.at - b.at);
 

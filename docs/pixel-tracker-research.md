@@ -13,9 +13,20 @@ These replace the version 1 notes below where they disagree.
 
 Sources: [Chand et al., USENIX Security 2025](https://www.usenix.org/system/files/usenixsecurity25-chand.pdf) (headers, tables 2, 5-8 and 12), [Bird on Gmail prefetching](https://bird.com/blog/gmail-prefetching-images), [Apple](https://support.apple.com/guide/mail/mlhlp1205/mac), [Word to the Wise](https://wordtothewise.com/2021/09/apple-mpp/) (Apple's user agent, 2021 beta).
 
+## Live Gmail test, 28 December 2026
+
+One message between two Gmail accounts, with the pixel inserted by hand from its URL (without the extension).
+
+- Opening it triggered `GoogleImageProxy` from Google's network (AS15169), with no referer, 54 seconds after sending.
+- The same request also arrived twice **while composing**, before sending. Requests before delivery are now ignored.
+- No prefetch was seen. One message is too few to conclude anything from that.
+- Gmail's message id matched the send time within two seconds, and the thread id matched when writing began. The extension relies on both.
+
+Still untested: the extension inside real Gmail, the filter for the sender's own views, and repeat opens.
+
 ## Could fonts, cookies or JavaScript make it more reliable?
 
-Reviewed in December 2026. Nothing here has been tried against real mailboxes yet.
+Reviewed in December 2026 from published sources, not from tests of our own.
 
 | Technique | Verdict | Why |
 |---|---|---|
