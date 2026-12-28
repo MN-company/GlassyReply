@@ -1,5 +1,20 @@
 # Pixel Tracker Research Notes
 
+## Version 2 findings (December 2026)
+
+These replace the version 1 notes below where they disagree.
+
+- **Version 1 read Gmail backwards.** `GoogleImageProxy` marks a displayed message, not a prefetch. The prefetcher uses `Chrome/42.0.2311.135 Safari/537.36 Edge/12.246 Mozilla/5.0` with the referer `http://mail.google.com/`, which version 1 counted as a human. Gmail prefetched about 62% of the messages in the study.
+- **Outlook** prefetches from Microsoft's network with headless Chrome. On outlook.com a real open comes straight from the reader's browser.
+- **Proton** uses identical headers for prefetch and open. Fonts and SVG load only during prefetch and would tell them apart, but the design does not count on them surviving Gmail's compose window. Early Proton requests are therefore reported as undeterminable.
+- **Layers add coverage, not certainty.** On Proton for Android a plain `<img>` gave no open signal while `<picture>` and paragraph backgrounds did.
+- **Apple Mail Privacy Protection** downloads content when a message arrives. No layer can recover the open.
+- **Unsettled:** sources disagree on whether Gmail refetches an uncached image on later opens, so the open count is a minimum.
+
+Sources: [Chand et al., USENIX Security 2025](https://www.usenix.org/system/files/usenixsecurity25-chand.pdf) (headers, tables 2, 5-8 and 12), [Bird on Gmail prefetching](https://bird.com/blog/gmail-prefetching-images), [Apple](https://support.apple.com/guide/mail/mlhlp1205/mac), [Word to the Wise](https://wordtothewise.com/2021/09/apple-mpp/) (Apple's user agent, 2021 beta).
+
+# Version 1 notes
+
 ## Current reality
 - Gmail still fetches remote images through its own proxy, so image requests still happen, but the fetch metadata belongs to Google and not to the human browser session.
 - Apple Mail Privacy Protection still preloads remote content in the background, so image opens cannot be trusted as a human-open signal in that client family.

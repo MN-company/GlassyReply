@@ -1,0 +1,42 @@
+<!doctype html>
+<title>Sent - me@example.com - Gmail</title>
+<style>body{font:14px system-ui;margin:24px} td{padding:6px 12px} [contenteditable]{min-height:60px;border:1px solid #ccc;padding:8px} .aoO{display:inline-block;background:#0b57d0;color:#fff;padding:8px 20px;border-radius:18px;cursor:pointer}</style>
+<div role="main" id="main"></div>
+<div id="composes"></div>
+<script>
+// Imitates the parts of Gmail the extension relies on. It is a stand-in, not a copy.
+location.hash ||= "#sent";
+const PROXY = "https://ci3.googleusercontent.com/meips/x=s0-d-e1-ft#";
+const hex = (ms) => ((BigInt(ms) << 20n) + BigInt(Math.floor(Math.random() * 1000))).toString(16);
+const sent = window.sent = [];
+const esc = (s) => Object.assign(document.createElement("i"), { textContent: s }).innerHTML;
+window.compose = (to, subject) => {
+  const box = document.createElement("div");
+  box.className = "compose";
+  box.innerHTML = `<div><span email="${to}">${to}</span><input name="subjectbox" value="${esc(subject)}"></div>
+    <div role="textbox" contenteditable="true"><div>Hello</div></div>
+    <table><tr><td><div role="button" tabindex="0" class="T-I aoO">Send</div></td><td>A</td></tr></table>`;
+  const send = () => {
+    if (box.dataset.blockSend) return;
+    const threadId = hex(Date.now());
+    sent.push({ to, subject: box.querySelector("input").value, html: box.querySelector("[role=textbox]").innerHTML, threadId, replies: [] });
+    box.remove();
+    list();
+  };
+  box.querySelector(".aoO").addEventListener("mouseup", send);
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.ctrlKey) send(); });
+  composes.append(box);
+};
+window.list = () => {
+  main.innerHTML = `<table>${[...sent].reverse().map((m) => `<tr class="zA"><td><span email="${m.to}">${m.to}</span></td>
+    <td><div class="y6"><span class="bog"><span data-legacy-thread-id="${m.threadId}" data-legacy-last-message-id="${m.threadId}">${esc(m.subject)}</span></span></div></td></tr>`).join("")}</table>`;
+};
+window.openThread = (i) => {
+  const m = sent[i];
+  const html = m.html.replaceAll(/(src|srcset)="(https?:[^"]+)"/g, (_, a, u) => `${a}="${PROXY}${u}"`);
+  main.innerHTML = `<h2 data-legacy-thread-id="${m.threadId}">${esc(m.subject)}</h2>
+    <div data-legacy-message-id="${m.threadId}"><span class="gD" email="me@example.com">me</span>${html}</div>
+    ${m.replies.map((r) => `<div data-legacy-message-id="${r}"><span class="gD" email="${m.to}">them</span>ok</div>`).join("")}`;
+};
+window.reply = (i) => sent[i].replies.push(hex(Date.now() + 60000));
+</script>

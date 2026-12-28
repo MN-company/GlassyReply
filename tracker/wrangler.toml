@@ -1,0 +1,14 @@
+name = "glassyreply-tracker"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Paste the id printed by `npx wrangler d1 create glassyreply-tracker`.
+[[d1_databases]]
+binding = "DB"
+database_name = "glassyreply-tracker"
+database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
+
+# Daily cleanup of messages older than RETENTION_DAYS (see src/index.ts).
+[triggers]
+crons = ["17 3 * * *"]

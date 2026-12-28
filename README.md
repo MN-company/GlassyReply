@@ -9,6 +9,114 @@
 [![Cloudflare](https://img.shields.io/badge/Cloudflare-optional%20worker-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
 [![License](https://img.shields.io/github/license/MN-company/GlassyReply?style=for-the-badge)](LICENSE)
 
+**Know when your Gmail messages are opened. Your own server, no signature, no third party.**
+
+A Chrome extension adds an invisible pixel to the emails you send from Gmail and
+shows what happened next to each one in Sent:
+
+| Mark | Meaning |
+|---|---|
+| ○ | No signal: not opened, or images are blocked |
+| ◐ | Only loaded automatically by the mail service |
+| ● | Probably opened (hover for how many times and when) |
+| ↩ | The recipient replied |
+| ? | Cannot tell: the mail app loads images even if nobody reads |
+
+> The first version, a Telegram bot with Gemini drafts, is still in this
+> repository and documented [further down](#version-1-telegram-bot).
+
+## Install
+
+You need Chrome, Node.js 22 and a free Cloudflare account.
+
+**1. Deploy the tracker**
+
+```bash
+cd tracker && npm install
+```
+```bash
+npx wrangler d1 create glassyreply-tracker
+```
+
+Paste the printed `database_id` into `tracker/wrangler.toml`, then:
+
+```bash
+npm run deploy
+```
+
+Choose a long random key and store it on the server. Keep it at hand for step 2:
+
+```bash
+npx wrangler secret put API_KEY
+```
+
+**2. Load the extension**
+
+Open `chrome://extensions`, turn on Developer mode, choose *Load unpacked* and
+pick the `extension` folder. In the page that opens, enter the tracker address
+and the key, save, and reload Gmail.
+
+An eye appears next to Send. Green means the email will be tracked; click it to
+turn tracking off for that email. **No eye means the email is not tracked.**
+
+## How it decides
+
+The hard part is not the pixel, it is telling people from machines. Each request
+is classified by its headers and network, then all requests for a message are
+judged together with the time since sending (`tracker/src/classify.ts` and
+`tracker/src/verdict.ts`).
+
+- Gmail prefetches images with one user agent and displays them with another.
+- Outlook's scanners run headless Chrome from Microsoft's network.
+- Apple Mail Privacy Protection downloads everything, so it is never an open.
+- Your own views are detected in Gmail and discarded.
+- A reply, seen when Gmail shows the thread, overrides everything else.
+
+The sources are in [docs/pixel-tracker-research.md](docs/pixel-tracker-research.md).
+
+## Limits
+
+- An open is always *probable*, never proof that somebody read the message.
+- Only emails sent with the Send button or Ctrl/Cmd+Enter in Gmail on desktop
+  Chrome are tracked. The phone app and scheduled sends are not.
+- Reading your own Sent copy on a phone can count as an open.
+- With several recipients you learn that someone opened it, not who.
+- The rules come from published measurements and can age. Gmail's page structure
+  can change too: everything that depends on it is in `extension/gmail.js`.
+
+## Data and responsibility
+
+The server stores random message ids, times and request headers, never addresses,
+subjects or IP addresses. Those ids are linked to recipients only inside your
+browser. Records are deleted after 180 days. Tracking email opens may require
+consent where you live; whoever deploys this is responsible for that.
+
+## Check the rules against real mailboxes
+
+Send a tracked email to a mailbox of yours on another service, open it, then list
+the raw requests. The id is the 22-character code in the pixel address
+(*Show original* in Gmail):
+
+```bash
+curl -H "Authorization: Bearer $API_KEY" https://YOUR-TRACKER.workers.dev/api/events/MESSAGE_ID
+```
+
+## Extension and tracker tests
+
+```bash
+cd tracker && npm test && npm run typecheck
+```
+```bash
+node --test extension/test/*.mjs
+```
+
+`node tests/e2e/run.mjs` runs the real extension against a local tracker and a
+stand-in Gmail page. It needs Playwright with Chromium.
+
+---
+
+# Version 1: Telegram bot
+
 **A one-user Gmail triage assistant with Gemini drafts and self-hosted reply telemetry.**
 
 GlassyReply watches Gmail, forwards new inbox messages to Telegram, generates

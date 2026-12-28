@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlassyReply</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1><img src="icons/48.png" alt="" width="32" height="32"> GlassyReply</h1>
+    <form id="form">
+      <label for="server" data-i18n="server_label"></label>
+      <input id="server" type="url" required spellcheck="false" placeholder="https://glassyreply-tracker.example.workers.dev">
+      <label for="key" data-i18n="key_label"></label>
+      <input id="key" type="password" required autocomplete="off">
+      <label class="check"><input id="trackByDefault" type="checkbox"> <span data-i18n="default_label"></span></label>
+      <label class="check"><input id="notify" type="checkbox"> <span data-i18n="notify_label"></span></label>
+      <button type="submit" data-i18n="save"></button>
+      <p id="result" role="status"></p>
+    </form>
+    <h2 data-i18n="legend_title"></h2>
+    <dl>
+      <dt>○</dt><dd data-i18n="status_none"></dd>
+      <dt>◐</dt><dd data-i18n="status_prefetched"></dd>
+      <dt>●</dt><dd data-i18n="legend_opened"></dd>
+      <dt>↩</dt><dd data-i18n="status_replied"></dd>
+      <dt>?</dt><dd data-i18n="status_undeterminable"></dd>
+    </dl>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

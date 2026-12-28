@@ -1,0 +1,17 @@
+{
+  "name": "glassyreply-tracker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler d1 migrations apply glassyreply-tracker --remote && wrangler deploy",
+    "test": "node --test --experimental-strip-types --no-warnings \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4",
+    "@types/node": "^22",
+    "typescript": "^5",
+    "wrangler": "^4"
+  }
+}

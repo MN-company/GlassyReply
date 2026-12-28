@@ -1,0 +1,74 @@
+{
+  "description": {
+    "message": "Scopri quando le tue email di Gmail vengono aperte, con un server tuo e nessuna firma."
+  },
+  "status_none": {
+    "message": "Nessun segnale: non aperta, oppure immagini bloccate"
+  },
+  "status_prefetched": {
+    "message": "Solo caricata in automatico dal servizio email"
+  },
+  "status_opened": {
+    "message": "Aperta probabilmente, $1"
+  },
+  "status_opened_many": {
+    "message": "Aperta probabilmente $1 volte, ultima: $2"
+  },
+  "status_replied": {
+    "message": "Ha risposto"
+  },
+  "status_undeterminable": {
+    "message": "Non determinabile: l'app carica le immagini anche se nessuno legge"
+  },
+  "toggle_on": {
+    "message": "Tracciamento attivo per questa email"
+  },
+  "toggle_off": {
+    "message": "Tracciamento spento per questa email"
+  },
+  "toggle_setup": {
+    "message": "Configura GlassyReply per tracciare le email"
+  },
+  "notification_title": {
+    "message": "Email probabilmente aperta"
+  },
+  "no_subject": {
+    "message": "(nessun oggetto)"
+  },
+  "server_label": {
+    "message": "Indirizzo del tuo server"
+  },
+  "key_label": {
+    "message": "Chiave API"
+  },
+  "default_label": {
+    "message": "Traccia le nuove email di default"
+  },
+  "notify_label": {
+    "message": "Avvisami alla prima apertura di un'email"
+  },
+  "save": {
+    "message": "Salva e prova"
+  },
+  "saved": {
+    "message": "Collegato. Ricarica Gmail per iniziare."
+  },
+  "legend_title": {
+    "message": "Cosa significano i segni"
+  },
+  "legend_opened": {
+    "message": "Aperta probabilmente"
+  },
+  "error_unreachable": {
+    "message": "Il server non risponde. Controlla l'indirizzo."
+  },
+  "error_key": {
+    "message": "La chiave API non è corretta."
+  },
+  "error_server": {
+    "message": "Il server ha risposto con un errore. Controlla il database e API_KEY."
+  },
+  "error_permission": {
+    "message": "Permesso di contattare il server non concesso."
+  }
+}

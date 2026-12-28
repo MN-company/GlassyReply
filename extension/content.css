@@ -1,0 +1,40 @@
+.glassy-badge {
+  display: inline-block;
+  width: 16px;
+  margin-right: 6px;
+  text-align: center;
+  font: 14px/1 system-ui, sans-serif;
+  opacity: 0.65;
+}
+.glassy-badge[data-status="opened"],
+.glassy-badge[data-status="replied"] {
+  color: #1e8e3e;
+  font-weight: 700;
+  opacity: 1;
+}
+
+.glassy-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.glassy-toggle:hover { background: rgb(128 128 128 / 0.18); }
+.glassy-toggle:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
+.glassy-toggle svg { width: 20px; height: 20px; fill: currentColor; opacity: 0.4; }
+.glassy-toggle[aria-pressed="true"] svg { fill: #1e8e3e; opacity: 1; }
+.glassy-toggle[aria-pressed="false"] {
+  background-image: linear-gradient(45deg, transparent 47%, currentColor 47% 53%, transparent 53%);
+  background-size: 20px 20px;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.6;
+}

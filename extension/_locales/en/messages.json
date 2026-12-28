@@ -1,0 +1,74 @@
+{
+  "description": {
+    "message": "Know when your Gmail messages are opened, with your own server and no signature."
+  },
+  "status_none": {
+    "message": "No signal: not opened, or images are blocked"
+  },
+  "status_prefetched": {
+    "message": "Only loaded automatically by the mail service"
+  },
+  "status_opened": {
+    "message": "Probably opened, $1"
+  },
+  "status_opened_many": {
+    "message": "Probably opened $1 times, last on $2"
+  },
+  "status_replied": {
+    "message": "Replied"
+  },
+  "status_undeterminable": {
+    "message": "Cannot tell: the mail app loads images even if nobody reads"
+  },
+  "toggle_on": {
+    "message": "Tracking on for this email"
+  },
+  "toggle_off": {
+    "message": "Tracking off for this email"
+  },
+  "toggle_setup": {
+    "message": "Set up GlassyReply to track emails"
+  },
+  "notification_title": {
+    "message": "Email probably opened"
+  },
+  "no_subject": {
+    "message": "(no subject)"
+  },
+  "server_label": {
+    "message": "Your tracker address"
+  },
+  "key_label": {
+    "message": "API key"
+  },
+  "default_label": {
+    "message": "Track new emails by default"
+  },
+  "notify_label": {
+    "message": "Notify me the first time an email is opened"
+  },
+  "save": {
+    "message": "Save and test"
+  },
+  "saved": {
+    "message": "Connected. Reload Gmail to start."
+  },
+  "legend_title": {
+    "message": "What the marks mean"
+  },
+  "legend_opened": {
+    "message": "Probably opened"
+  },
+  "error_unreachable": {
+    "message": "The server does not answer. Check the address."
+  },
+  "error_key": {
+    "message": "The API key is wrong."
+  },
+  "error_server": {
+    "message": "The server answered with an error. Check the database and API_KEY."
+  },
+  "error_permission": {
+    "message": "Permission to reach the server was not granted."
+  }
+}

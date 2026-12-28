@@ -15,3 +15,5 @@ data/
 output/
 token.json
 credentials.json
+
+.dev.vars
