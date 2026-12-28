@@ -70,5 +70,8 @@
   },
   "error_permission": {
     "message": "Permesso di contattare il server non concesso."
+  },
+  "notify_label_badge": {
+    "message": "Mostra sull'icona quante email sono state aperte"
   }
 }

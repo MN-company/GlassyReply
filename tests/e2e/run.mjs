@@ -1,4 +1,5 @@
 // Real extension, real tracker (wrangler dev), fake Gmail page. Takes about a minute.
+// With SAFARI_MODE=1 Chromium runs without the APIs that Safari lacks. It is not a test in Safari.
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -9,7 +10,8 @@ import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = new URL("../..", import.meta.url).pathname;
 const work = mkdtempSync(join(tmpdir(), "glassy-"));
-const PORT = 8799, SERVER = `http://localhost:${PORT}`, KEY = "e2e-key";
+const SAFARI = process.env.SAFARI_MODE === "1";
+const PORT = SAFARI ? 8798 : 8799, SERVER = `http://localhost:${PORT}`, KEY = "e2e-key";
 const GMAIL_OPEN = "Mozilla/5.0 (Windows NT 5.1; rv:11.0) Gecko Firefox/11.0 (via ggpht.com GoogleImageProxy)";
 const GMAIL_PREFETCH = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/42.0.2311.135 Safari/537.36 Edge/12.246 Mozilla/5.0";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -27,7 +29,7 @@ const events = async (id) =>
 
 const state = join(work, "d1"), tracker = join(root, "tracker");
 execFileSync("npx", ["wrangler", "d1", "migrations", "apply", "glassyreply-tracker", "--local", "--persist-to", state], { cwd: tracker, stdio: "pipe", env: { ...process.env, CI: "1" } });
-const server = spawn("npx", ["wrangler", "dev", "--port", PORT, "--persist-to", state, "--var", `API_KEY:${KEY}`], { cwd: tracker, stdio: "pipe", detached: true });
+const server = spawn("npx", ["wrangler", "dev", "--port", String(PORT), "--inspector-port", String(PORT + 100), "--persist-to", state, "--var", `API_KEY:${KEY}`], { cwd: tracker, stdio: "pipe", detached: true });
 let context;
 try {
   await until("server", async () => (await fetch(`${SERVER}/nothing`)).status === 404, 40000);
@@ -40,6 +42,7 @@ try {
   cpSync(join(root, "extension"), ext, { recursive: true });
   const manifest = JSON.parse(readFileSync(join(ext, "manifest.json")));
   manifest.host_permissions.push("http://localhost/*");
+  if (SAFARI) manifest.permissions = manifest.permissions.filter((p) => p !== "notifications");
   writeFileSync(join(ext, "manifest.json"), JSON.stringify(manifest));
   context = await chromium.launchPersistentContext(join(work, "profile"), {
     channel: "chromium", headless: true, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
@@ -133,6 +136,8 @@ try {
   ok("Sent shows a mark on tracked emails only");
 
   // Mario's Gmail prefetches, then he opens it. Anna's only prefetches, and I look at my own copy.
+  // The server ignores the first 5 seconds, when Gmail has not delivered the message yet.
+  await sleep(Math.max(0, anna.sentAt + 6000 - Date.now()));
   const pixel = (r, layer) => `${SERVER}/p/${r.id}/${layer}.png`;
   await hit(pixel(mario, "img"), GMAIL_PREFETCH);
   await hit(pixel(mario, "img"), GMAIL_OPEN);
@@ -144,16 +149,23 @@ try {
   proxied = null;
   await page.evaluate(() => list());
   await sleep(31000);
-  await page.evaluate(() => dispatchEvent(new Event("focus")));
+  await options.evaluate(() => chrome.runtime.sendMessage({ type: "refresh" }));
   await page.waitForSelector('.glassy-badge[data-status="opened"]', { timeout: 10000 });
   await page.waitForSelector('.glassy-badge[data-status="prefetched"]', { timeout: 10000 });
   const after = await stored();
   assert.equal(after.find((r) => r.id === mario.id).verdict.opens, 1);
   assert.equal(after.find((r) => r.id === anna.id).verdict.status, "prefetched");
   ok("a real open counts once; prefetch and my own view do not");
-  const notices = await worker.evaluate(() => chrome.notifications.getAll());
-  assert.deepEqual(Object.keys(notices), [mario.id]);
-  ok("one notification, for the opened email");
+  if (SAFARI) {
+    assert.equal(await worker.evaluate(() => chrome.action.getBadgeText({})), "1");
+    await page.evaluate(() => dispatchEvent(new Event("focus")));
+    await until("badge cleared", async () => (await worker.evaluate(() => chrome.action.getBadgeText({}))) === "");
+    ok("the toolbar icon counts one opened email, then clears");
+  } else {
+    const notices = await worker.evaluate(() => chrome.notifications.getAll());
+    assert.deepEqual(Object.keys(notices), [mario.id]);
+    ok("one notification, for the opened email");
+  }
 
   await page.evaluate(() => { reply(1); openThread(1); });
   await until("reply", async () => (await stored()).find((r) => r.id === anna.id).repliedAt);

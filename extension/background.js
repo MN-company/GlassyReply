@@ -80,7 +80,14 @@ async function refresh({ all = false } = {}) {
     }
   }
   if (changed) await chrome.storage.local.set({ messages });
-  if (settings.notify) opened.forEach(notify);
+  if (settings.notify && opened.length) await announce(opened);
+}
+
+/** Safari has no notifications API, so there the toolbar icon counts the news instead. */
+async function announce(records) {
+  if (chrome.notifications) return records.forEach(notify);
+  const count = Number(await chrome.action.getBadgeText({})) || 0;
+  await chrome.action.setBadgeText({ text: String(count + records.length) });
 }
 
 function notify(record) {
@@ -107,7 +114,7 @@ async function applyBlockRule() {
         id: BLOCK_RULE_ID,
         action: { type: "block" },
         condition: {
-          urlFilter: `|${settings.server}/p/`,
+          regexFilter: `^${settings.server.replace(/[.]/g, "\\.")}/p/`,
           initiatorDomains: ["mail.google.com"],
           resourceTypes: ["image", "other"],
         },
@@ -138,7 +145,9 @@ const handlers = {
   },
   link: ({ id, threadId }) => update(id, { threadId }),
   replied: ({ id }) => update(id, { repliedAt: Date.now() }),
+  // Sent when the user comes back to Gmail, where the marks show the news.
   refresh: async () => {
+    if (!chrome.notifications) await chrome.action.setBadgeText({ text: "" });
     await flushQueue();
     await refresh();
   },
@@ -166,15 +175,18 @@ chrome.storage.onChanged.addListener((changes) => {
 
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
-chrome.notifications.onClicked.addListener(async (id) => {
+chrome.notifications?.onClicked.addListener(async (id) => {
   const { messages } = await load();
   const threadId = messages[id]?.threadId;
   chrome.notifications.clear(id);
   await chrome.tabs.create({ url: `https://mail.google.com/mail/#sent${threadId ? `/${threadId}` : ""}` });
 });
 
+// Checked on every start, because Safari forgets alarms when it quits.
+for (const [name, periodInMinutes] of [["recent", 1], ["full", 30]]) {
+  chrome.alarms.get(name).then((alarm) => alarm ?? chrome.alarms.create(name, { periodInMinutes }));
+}
+
 chrome.runtime.onInstalled.addListener(({ reason }) => {
-  chrome.alarms.create("recent", { periodInMinutes: 1 });
-  chrome.alarms.create("full", { periodInMinutes: 30 });
   if (reason === "install") chrome.runtime.openOptionsPage();
 });

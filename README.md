@@ -11,7 +11,7 @@
 
 **Know when your Gmail messages are opened. Your own server, no signature, no third party.**
 
-A Chrome extension adds an invisible pixel to the emails you send from Gmail and
+An extension for Chrome and Safari adds an invisible pixel to the emails you send from Gmail and
 shows what happened next to each one in Sent:
 
 | Mark | Meaning |
@@ -27,7 +27,7 @@ shows what happened next to each one in Sent:
 
 ## Install
 
-You need Chrome, Node.js 22 and a free Cloudflare account.
+You need Chrome or Safari 18.4+ on a Mac, Node.js 22 and a free Cloudflare account.
 
 **1. Deploy the tracker**
 
@@ -50,11 +50,33 @@ Choose a long random key and store it on the server. Keep it at hand for step 2:
 npx wrangler secret put API_KEY
 ```
 
-**2. Load the extension**
+**2. Load the extension in Chrome**
 
 Open `chrome://extensions`, turn on Developer mode, choose *Load unpacked* and
 pick the `extension` folder. In the page that opens, enter the tracker address
 and the key, save, and reload Gmail.
+
+**Or load it in Safari**
+
+Both browsers use the same `extension` folder. Safari has three ways in:
+
+| Way | Needs | Lasts |
+|---|---|---|
+| *Settings → Developer → Add Temporary Extension…*, then pick the folder | Nothing | Until Safari quits, 24 hours at most |
+| App from the *Build Safari app* workflow (Actions → latest run → Artifacts) | *Allow unsigned extensions* in the Developer settings | That setting resets whenever Safari quits |
+| Your own build with Xcode, signed with your Apple ID | Xcode | Longer, but free signatures may expire and need a rebuild |
+
+The Developer tab appears after turning on *Settings → Advanced → Show features
+for web developers*. For the Xcode route:
+
+```bash
+xcrun safari-web-extension-packager extension --app-name GlassyReply --macos-only
+```
+
+Then allow the extension on `mail.google.com` when Safari asks. Safari has no
+notifications for extensions, so the toolbar icon shows a count instead.
+
+**What to expect**
 
 An eye appears next to Send. Green means the email will be tracked; click it to
 turn tracking off for that email. **No eye means the email is not tracked.**
@@ -78,7 +100,7 @@ The sources are in [docs/pixel-tracker-research.md](docs/pixel-tracker-research.
 
 - An open is always *probable*, never proof that somebody read the message.
 - Only emails sent with the Send button or Ctrl/Cmd+Enter in Gmail on desktop
-  Chrome are tracked. The phone app and scheduled sends are not.
+  Chrome or Safari are tracked. The phone app and scheduled sends are not.
 - Reading your own Sent copy on a phone can count as an open.
 - With several recipients you learn that someone opened it, not who.
 - The rules come from published measurements and can age. Gmail's page structure
@@ -111,7 +133,8 @@ node --test extension/test/*.mjs
 ```
 
 `node tests/e2e/run.mjs` runs the real extension against a local tracker and a
-stand-in Gmail page. It needs Playwright with Chromium.
+stand-in Gmail page. It needs Playwright with Chromium. `SAFARI_MODE=1` repeats it
+without the APIs Safari lacks, which is not the same as testing in Safari.
 
 ---
 

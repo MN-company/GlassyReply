@@ -3,6 +3,7 @@ const t = (key) => chrome.i18n.getMessage(key);
 
 document.documentElement.lang = chrome.i18n.getUILanguage();
 for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+if (!chrome.notifications) document.querySelector('[data-i18n="notify_label"]').textContent = t("notify_label_badge");
 
 chrome.storage.local.get("settings").then(({ settings = {} }) => {
   $("server").value = settings.server ?? "";

@@ -1,0 +1,35 @@
+name: Build Safari app
+
+on:
+  push:
+    paths: ["extension/**", ".github/workflows/safari.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wrap the extension in a macOS app
+        run: |
+          rm -rf extension/test
+          tool=safari-web-extension-packager
+          xcrun --find "$tool" >/dev/null 2>&1 || tool=safari-web-extension-converter
+          xcrun "$tool" extension --project-location build --app-name GlassyReply \
+            --bundle-identifier io.github.mncompany.glassyreply --macos-only --copy-resources --no-open --no-prompt --force
+      - name: Build
+        run: |
+          project=$(find build -name "*.xcodeproj" | head -1)
+          xcodebuild -project "$project" -scheme GlassyReply -configuration Release \
+            -derivedDataPath out CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= -quiet build
+          app=out/Build/Products/Release/GlassyReply.app
+          find "$app" -name manifest.json | grep .
+          codesign --verify --deep --strict "$app"
+          ditto -c -k --keepParent "$app" GlassyReply-Safari.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlassyReply-Safari
+          path: GlassyReply-Safari.zip

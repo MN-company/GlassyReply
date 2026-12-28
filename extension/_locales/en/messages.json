@@ -70,5 +70,8 @@
   },
   "error_permission": {
     "message": "Permission to reach the server was not granted."
+  },
+  "notify_label_badge": {
+    "message": "Count newly opened emails on the toolbar icon"
   }
 }
