@@ -19,7 +19,7 @@ jobs:
           tool=safari-web-extension-packager
           xcrun --find "$tool" >/dev/null 2>&1 || tool=safari-web-extension-converter
           xcrun "$tool" extension --project-location build --app-name GlassyReply \
-            --bundle-identifier io.github.mncompany.glassyreply --macos-only --copy-resources --no-open --no-prompt --force
+            --bundle-identifier io.github.mncompany.GlassyReply --macos-only --copy-resources --no-open --no-prompt --force
       - name: Build
         run: |
           project=$(find build -name "*.xcodeproj" | head -1)
