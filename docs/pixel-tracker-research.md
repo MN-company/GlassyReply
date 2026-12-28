@@ -19,10 +19,11 @@ One message between two Gmail accounts, with the pixel inserted by hand from its
 
 - Opening it triggered `GoogleImageProxy` from Google's network (AS15169), with no referer, 54 seconds after sending.
 - The same request also arrived twice **while composing**, before sending. Requests before delivery are now ignored.
+- Reopening it 12 minutes later triggered new requests: three within 20 seconds, counted as one more open (2 in total). Gmail did not serve only its cached copy.
 - No prefetch was seen. One message is too few to conclude anything from that.
 - Gmail's message id matched the send time within two seconds, and the thread id matched when writing began. The extension relies on both.
 
-Still untested: the extension inside real Gmail, the filter for the sender's own views, and repeat opens.
+Still untested: the extension inside real Gmail, the extension inside Safari, and the filter for the sender's own views.
 
 ## Could fonts, cookies or JavaScript make it more reliable?
 
