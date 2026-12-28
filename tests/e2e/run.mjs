@@ -96,6 +96,24 @@ try {
   assert.doesNotMatch(await lastHtml(), /\/p\//);
   ok("the toggle turns tracking off for one email");
 
+  await page.evaluate(() => {
+    compose("quote@example.com", "Re: Lunga");
+    document.querySelector("[role=textbox]").insertAdjacentHTML("beforeend",
+      '<div class="gmail_signature">Me</div><div class="gmail_quote">old text</div>');
+  });
+  await page.click(".aoO");
+  const quoted = await lastHtml();
+  assert.ok(quoted.indexOf("Hello") < quoted.indexOf("/p/") && quoted.lastIndexOf("/p/") < quoted.indexOf("gmail_signature"));
+  await page.evaluate(() => { sent.pop(); list(); });
+  const quotedId = /\/p\/([\w-]{22})\//.exec(quoted)[1];
+  await until("quoted record", async () => (await stored()).some((r) => r.id === quotedId));
+  await worker.evaluate(async (id) => {
+    const { messages } = await chrome.storage.local.get("messages");
+    delete messages[id];
+    await chrome.storage.local.set({ messages });
+  }, quotedId);
+  ok("in a reply the pixel sits above the signature and the quote");
+
   await page.evaluate(() => { compose("x@example.com", "Blocked"); document.querySelector(".compose").dataset.blockSend = "1"; });
   await page.click(".aoO");
   await until("pixel removed", () => page.evaluate(() => !document.querySelector("[role=textbox]").innerHTML.includes("/p/")), 8000);

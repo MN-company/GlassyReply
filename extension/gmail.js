@@ -50,6 +50,16 @@ globalThis.GlassyGmail = (() => {
     };
   }
 
+  /**
+   * Adds the pixel right after the text just written. Gmail collapses quotes and signatures and
+   * clips long messages, so anything placed below them may never be displayed.
+   */
+  function insertAfterText(body, element) {
+    const tail = body.querySelector(".gmail_quote_container, .gmail_quote, .gmail_signature_prefix, .gmail_signature");
+    if (tail) tail.before(element);
+    else body.append(element);
+  }
+
   function rows() {
     return [...document.querySelectorAll(ROW)].map((el) => ({
       el,
@@ -75,5 +85,5 @@ globalThis.GlassyGmail = (() => {
   const account = () => document.title.match(/[^\s@]+@[^\s@]+\.[^\s@]+/g)?.at(-1)?.toLowerCase() ?? "";
   const inSent = () => location.hash.startsWith("#sent");
 
-  return { sendButtons, sendButtonAt, composeOf, composeAround, composeDetails, rows, openThread, account, inSent };
+  return { sendButtons, sendButtonAt, composeOf, composeAround, composeDetails, insertAfterText, rows, openThread, account, inSent };
 })();

@@ -69,7 +69,7 @@
     if (!isEnabled(body)) return;
 
     const record = { id: lib.newToken(), sentAt: Date.now(), account: gmail.account(), ...gmail.composeDetails(compose) };
-    body.append(pixelMarkup(record.id));
+    gmail.insertAfterText(body, pixelMarkup(record.id));
     body.dispatchEvent(new InputEvent("input", { bubbles: true }));
     messages[record.id] = record;
     tell({ type: "sent", record });
