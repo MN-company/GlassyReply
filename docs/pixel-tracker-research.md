@@ -13,6 +13,27 @@ These replace the version 1 notes below where they disagree.
 
 Sources: [Chand et al., USENIX Security 2025](https://www.usenix.org/system/files/usenixsecurity25-chand.pdf) (headers, tables 2, 5-8 and 12), [Bird on Gmail prefetching](https://bird.com/blog/gmail-prefetching-images), [Apple](https://support.apple.com/guide/mail/mlhlp1205/mac), [Word to the Wise](https://wordtothewise.com/2021/09/apple-mpp/) (Apple's user agent, 2021 beta).
 
+## Could fonts, cookies or JavaScript make it more reliable?
+
+Reviewed in December 2026. Nothing here has been tried against real mailboxes yet.
+
+| Technique | Verdict | Why |
+|---|---|---|
+| JavaScript in the email | No | Email clients do not run it |
+| Cookies on the pixel | No | Gmail, Yahoo and Apple fetch through proxies, so no cookie reaches the reader |
+| Remote fonts | No for Gmail | Gmail removes `@font-face`; elsewhere a font only shows that something rendered |
+| `:hover` images | Rarely | Needs a `<style>` block and a mouse over the right spot |
+| Two mutually exclusive media queries | Promising, narrow | A renderer loads one image, a blind preloader loads both. Needs a `<style>` block, which Gmail's compose window is not expected to keep |
+| AMP for Email | No | Each sender must register and own a website on its domain |
+| CSS fingerprinting | Rejected | It identifies devices and people, which is not the goal, and does not prove reading |
+| Working around Apple's protection or blocked images | Rejected | The recipient chose not to send this signal; "cannot tell" is the honest answer |
+| Native read receipts | Complementary | Google offers them to work or school accounts only, and the recipient can see or decline the request |
+| Tracked link to a page | Strongest after a reply | JavaScript and cookies work there, so a visible page and a real interaction can be told from a scanner |
+
+Proton is less certain than the version 2 rules assume: the NDSS study says its server fetches every remote resource on receipt, while the USENIX study saw separate requests on open.
+
+Sources: [Trampert et al., NDSS 2025](https://www.ndss-symposium.org/wp-content/uploads/2025-s238-paper.pdf), [Gmail CSS support](https://developers.google.com/workspace/gmail/design/css), [AMP sender registration](https://developers.google.com/workspace/gmail/ampemail/register), [Can I email](https://www.caniemail.com/features/css-at-font-face/).
+
 # Version 1 notes
 
 ## Current reality
