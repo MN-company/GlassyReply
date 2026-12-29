@@ -5,106 +5,175 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GlassyReply - Know when your Gmail messages are opened</title>
   <meta name="description" content="A Chrome and Safari extension that shows when the emails you send from Gmail are probably opened. Your own server, no signature, no third party.">
+  <meta property="og:title" content="Know when your Gmail messages are opened">
+  <meta property="og:description" content="Free, open source, on your own server. No signature in your emails.">
+  <meta property="og:url" content="https://glassyreply.vercel.app/">
+  <link rel="canonical" href="https://glassyreply.vercel.app/">
   <link rel="icon" href="icon.png">
   <style>
     :root{
-      color-scheme:dark;
+      color-scheme:dark;scroll-behavior:smooth;
       --bg:#071018;--panel:#0d1824;--text:#f6fbff;--muted:#a9b9c9;--line:#25394f;
       --cyan:#62d9ff;--green:#72e6a7;--violet:#c7a4ff;
       font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     }
     *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(circle at 18% 0%,rgba(98,217,255,.16),transparent 34%),radial-gradient(circle at 82% 0%,rgba(199,164,255,.14),transparent 30%),var(--bg);color:var(--text);line-height:1.5}
+    body{margin:0;background:var(--bg);color:var(--text);line-height:1.5}
     a{color:inherit}
     :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-    .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-    nav .wrap{height:64px;display:flex;align-items:center;justify-content:space-between}
-    .brand{display:flex;align-items:center;gap:11px;font-weight:800}
-    .btn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:10px 15px;text-decoration:none;font-size:14px;font-weight:750;background:rgba(255,255,255,.04)}
-    .btn.primary{background:linear-gradient(135deg,var(--cyan),var(--violet));color:var(--bg);border-color:transparent}
-    .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:54px;align-items:center;padding-top:72px;padding-bottom:88px}
-    h1{font-size:clamp(38px,5.6vw,60px);line-height:1.02;margin:0 0 20px;font-weight:880;text-wrap:balance}
-    .lead{font-size:18px;color:var(--muted);margin:0 0 28px}
-    .actions{display:flex;flex-wrap:wrap;gap:12px}
-    .sent{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-    .sent h2{font-size:14px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line)}
-    .sent ul{list-style:none;margin:0;padding:0}
-    .sent li{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}
-    .sent li:last-child{border:0}
-    .sent strong{display:block;font-size:14px}
-    .sent small{color:var(--muted);font-size:13px}
-    .mark{color:var(--muted);text-align:center}
-    .mark.yes{color:var(--green)}
-    section{padding:64px 0;border-top:1px solid var(--line)}
-    section h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 28px}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
-    .grid h3{margin:0 0 6px;font-size:17px}
-    .grid p{margin:0;color:var(--muted);font-size:15px}
-    .limits{margin:0;padding-left:20px;color:var(--muted);max-width:680px}
-    .limits li{margin-bottom:10px}
-    footer{padding:32px 0;color:var(--muted);border-top:1px solid var(--line);font-size:14px}
-    footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-    @media(max-width:820px){.hero,.grid{grid-template-columns:minmax(0,1fr)}.hero{padding-top:40px;padding-bottom:56px;gap:36px}}
+    .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+    nav{position:sticky;top:0;z-index:2;background:rgba(7,16,24,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    nav .wrap{height:64px;display:flex;align-items:center;gap:26px}
+    nav a{text-decoration:none;font-size:14px;color:var(--muted)}
+    nav a:hover{color:var(--text)}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:16px;color:var(--text);margin-right:auto}
+    .btn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:12px 20px;text-decoration:none;font-size:15px;font-weight:750;background:rgba(255,255,255,.04);color:var(--text)}
+    .btn:hover{border-color:var(--cyan)}
+    .btn.primary,nav .btn.primary{background:linear-gradient(135deg,var(--cyan),var(--violet));color:var(--bg);border-color:transparent}
+    nav .btn{padding:8px 14px;font-size:14px}
+    .hero{background:radial-gradient(ellipse at 25% 0%,rgba(98,217,255,.17),transparent 48%),radial-gradient(ellipse at 78% 10%,rgba(199,164,255,.15),transparent 45%);padding:84px 0 0;text-align:center}
+    h1{font-size:clamp(40px,7vw,76px);line-height:1;margin:0 auto 22px;max-width:850px;font-weight:880;letter-spacing:-.02em;text-wrap:balance}
+    .lead{font-size:clamp(17px,2vw,20px);color:var(--muted);margin:0 auto 30px;max-width:620px;text-wrap:pretty}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+    .note{color:var(--muted);font-size:14px;margin:18px 0 0}
+    .mail{margin:60px auto 0;max-width:900px;text-align:left;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;overflow:hidden;box-shadow:0 0 90px rgba(98,217,255,.12)}
+    .mail header{display:flex;justify-content:space-between;padding:15px 22px;border-bottom:1px solid var(--line);font-weight:750;font-size:14px}
+    .mail header span:last-child{color:var(--muted);font-weight:400}
+    .mail ul{list-style:none;margin:0;padding:0}
+    .mail li{display:grid;grid-template-columns:18px 130px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);font-size:14px}
+    .mail li:last-child{border:0}
+    .subj{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mail small{color:var(--muted);font-size:13px}
+    .hot small{color:var(--green)}
+    .mk{display:grid;place-items:center;width:16px;height:16px;border:2px solid var(--muted);border-radius:50%;flex:none;font-size:14px;line-height:1}
+    .mk.half{background:linear-gradient(90deg,var(--muted) 50%,transparent 50%)}
+    .mk.open{background:var(--green);border-color:var(--green)}
+    .mk.reply,.mk.what{border:0;color:var(--muted);font-weight:800}
+    .mk.reply{color:var(--green)}.mk.reply::before{content:"\21A9\FE0E"}.mk.what::before{content:"?"}
+    @media(prefers-reduced-motion:no-preference){.hot .mk{animation:open 3s ease-in-out both}}
+    @keyframes open{0%,25%{background:transparent;border-color:var(--muted);box-shadow:none}40%{background:var(--green);border-color:var(--green);box-shadow:0 0 0 8px rgba(114,230,167,.22)}55%,100%{background:var(--green);border-color:var(--green);box-shadow:none}}
+    section{padding:92px 0;border-top:1px solid var(--line);scroll-margin-top:64px}
+    h2{font-size:clamp(29px,4.4vw,46px);line-height:1.06;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+    .sub{color:var(--muted);font-size:17px;max-width:620px;margin:0 0 44px}
+    .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+    h3{margin:0 0 6px;font-size:18px}
+    .three p{margin:0;color:var(--muted)}
+    .split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:64px;align-items:center}
+    .split .sub{margin-bottom:0}
+    dl{margin:0}
+    dl>div{display:grid;grid-template-columns:18px 1fr;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+    dl>div:last-child{border:0}
+    dt{font-weight:750}dd{margin:0;color:var(--muted);font-size:15px}
+    dl .mk{margin-top:4px}
+    ol{list-style:none;counter-reset:s;margin:0 0 36px;padding:0}
+    ol li{counter-increment:s}
+    ol li::before{content:counter(s);display:block;font-size:34px;font-weight:880;color:var(--cyan);line-height:1;margin-bottom:12px}
+    details{border-bottom:1px solid var(--line);max-width:780px}
+    summary{cursor:pointer;padding:18px 0;font-weight:750;font-size:17px}
+    details p{margin:0 0 20px;color:var(--muted);max-width:680px}
+    .last{text-align:center;background:radial-gradient(ellipse at 50% 100%,rgba(98,217,255,.16),transparent 60%)}
+    .last .sub{margin:0 auto 28px}
+    footer{padding:28px 0;color:var(--muted);border-top:1px solid var(--line);font-size:14px}
+    footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    @media(max-width:820px){
+      nav a:not(.brand):not(.btn){display:none}
+      .three,.split{grid-template-columns:minmax(0,1fr);gap:32px}
+      .hero{padding-top:56px}section{padding:64px 0}
+      .mail li{grid-template-columns:18px minmax(0,1fr) auto;gap:4px 14px;padding:14px 18px}
+      .mail .subj{grid-column:2/-1;grid-row:2}
+    }
   </style>
 </head>
 <body>
   <nav>
     <div class="wrap">
-      <span class="brand"><img src="icon.png" alt="" width="32" height="32">GlassyReply</span>
-      <a class="btn" href="https://github.com/MN-company/GlassyReply">GitHub</a>
+      <a class="brand" href="#top"><img src="icon.png" alt="" width="32" height="32">GlassyReply</a>
+      <a href="#how">How it works</a>
+      <a href="#install">Install</a>
+      <a href="#questions">Questions</a>
+      <a class="btn primary" href="https://github.com/MN-company/GlassyReply">Get it on GitHub</a>
     </div>
   </nav>
 
-  <main>
-    <div class="wrap hero">
-      <div>
-        <h1>Know when your Gmail messages are opened.</h1>
-        <p class="lead">An extension for Chrome and Safari adds an invisible pixel to the emails you send and marks each one in Sent. Your own server, no signature, no third-party tracking service.</p>
+  <main id="top">
+    <div class="hero">
+      <div class="wrap">
+        <h1>Did they open your email?</h1>
+        <p class="lead">GlassyReply marks every message you send from Gmail: opened, answered, or still waiting. It runs on your own server and adds no signature.</p>
         <div class="actions">
-          <a class="btn primary" href="https://github.com/MN-company/GlassyReply#install">Install it</a>
-          <a class="btn" href="#how">How it works</a>
+          <a class="btn primary" href="https://github.com/MN-company/GlassyReply#install">Install GlassyReply</a>
+          <a class="btn" href="#how">See how it works</a>
         </div>
-      </div>
-      <div class="sent">
-        <h2>What you see in Sent</h2>
-        <ul>
-          <li><span class="mark yes">●</span><div><strong>Probably opened</strong><small>Hover for how many times and when</small></div></li>
-          <li><span class="mark yes">↩</span><div><strong>Replied</strong><small>The surest sign of all</small></div></li>
-          <li><span class="mark">◐</span><div><strong>Only loaded automatically</strong><small>By the mail service, not by a person</small></div></li>
-          <li><span class="mark">○</span><div><strong>No signal</strong><small>Not opened, or images are blocked</small></div></li>
-          <li><span class="mark">?</span><div><strong>Cannot tell</strong><small>The mail app loads images even if nobody reads</small></div></li>
-        </ul>
+        <p class="note">Free and open source, for Chrome and Safari on desktop.</p>
+        <div class="mail" role="img" aria-label="Example of the Gmail Sent folder with a GlassyReply mark next to each message">
+          <header><span>Sent</span><span>Example</span></header>
+          <ul>
+            <li class="hot"><span class="mk open" aria-hidden="true"></span><strong>To: Marta</strong><span class="subj">Proposal for the new website</span><small>Probably opened 2 times</small></li>
+            <li class=""><span class="mk reply" aria-hidden="true"></span><strong>To: Luca</strong><span class="subj">Lunch on Thursday?</span><small>Replied</small></li>
+            <li class=""><span class="mk half" aria-hidden="true"></span><strong>To: Studio Verdi</strong><span class="subj">Signed contract attached</span><small>Only loaded automatically</small></li>
+            <li class=""><span class="mk " aria-hidden="true"></span><strong>To: Giulia</strong><span class="subj">Photos from the weekend</span><small>No signal yet</small></li>
+          </ul>
+        </div>
       </div>
     </div>
 
-    <section id="how">
-      <div class="wrap">
-        <h2>Telling people from machines</h2>
-        <div class="grid">
-          <div><h3>Add</h3><p>The extension puts the pixel in when you press Send. An eye next to the button turns it off for that email.</p></div>
-          <div><h3>Classify</h3><p>Your Cloudflare Worker compares each image request with the known patterns of Gmail, Outlook and Apple Mail.</p></div>
-          <div><h3>Decide</h3><p>Automatic loads, your own views and requests made before delivery are set aside. What remains is probably a person.</p></div>
-        </div>
+    <section>
+      <div class="wrap three">
+        <div><h3>No signature</h3><p>Nothing visible is added to your emails. No "Sent with" line, no logo.</p></div>
+        <div><h3>No middleman</h3><p>Opens go to a small server in your own Cloudflare account. It never stores addresses, subjects or IP addresses.</p></div>
+        <div><h3>Nothing to remember</h3><p>Every new email is tracked by default. Click the eye next to Send to turn it off for one message.</p></div>
       </div>
     </section>
 
-    <section>
+    <section id="how">
+      <div class="wrap split">
+        <div>
+          <h2>A person, or just a machine?</h2>
+          <p class="sub">Mail services load images on their own, so a simple counter gets it wrong. GlassyReply checks who asked for the image and when, ignores your own views, and tells you when it cannot know.</p>
+        </div>
+        <dl>
+          <div><span class="mk open" aria-hidden="true"></span><div><dt>Probably opened</dt><dd>Hover to see how many times and when.</dd></div></div>
+          <div><span class="mk reply" aria-hidden="true"></span><div><dt>Replied</dt><dd>The surest sign of all.</dd></div></div>
+          <div><span class="mk half" aria-hidden="true"></span><div><dt>Only loaded automatically</dt><dd>By the mail service, not by a person.</dd></div></div>
+          <div><span class="mk" aria-hidden="true"></span><div><dt>No signal</dt><dd>Not opened, or images are blocked.</dd></div></div>
+          <div><span class="mk what" aria-hidden="true"></span><div><dt>Cannot tell</dt><dd>The mail app loads images even if nobody reads.</dd></div></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="install">
       <div class="wrap">
-        <h2>What it cannot do</h2>
-        <ul class="limits">
-          <li>Prove that somebody read the message. An open is always probable.</li>
-          <li>See through Apple Mail's privacy protection or blocked images.</li>
-          <li>Track emails sent from a phone, or tell you which of several recipients opened one.</li>
-        </ul>
+        <h2>Set it up once</h2>
+        <p class="sub">You need a free Cloudflare account, Node.js and a few terminal commands. The guide has them ready to copy.</p>
+        <ol class="three">
+          <li><h3>Deploy your server</h3><p>Create the database, publish the Worker and choose a secret key.</p></li>
+          <li><h3>Load the extension</h3><p>Add the folder to Chrome or Safari, then enter your server address and key.</p></li>
+          <li><h3>Send an email</h3><p>Reload Gmail and write as usual. The marks appear in Sent.</p></li>
+        </ol>
+        <a class="btn primary" href="https://github.com/MN-company/GlassyReply#install">Open the install guide</a>
+      </div>
+    </section>
+
+    <section id="questions">
+      <div class="wrap">
+        <h2>Questions</h2>
+        <details><summary>Is an open proof that they read it?</summary><p>No. It means the message was probably displayed. Only a reply is certain.</p></details>
+        <details><summary>Does it work with people who use an iPhone?</summary><p>In the Gmail app, opens can be seen. In Apple's Mail app with privacy protection on, images load by themselves, so you get "Cannot tell".</p></details>
+        <details><summary>Can I track emails I send from my phone?</summary><p>No. The extension works in Gmail on a computer, in Chrome or Safari. Scheduled messages are not tracked either.</p></details>
+        <details><summary>Is Safari as easy as Chrome?</summary><p>Not quite. Chrome keeps the extension once loaded. Safari drops extensions loaded for testing when it quits, unless you build and sign the app with Xcode.</p></details>
+        <details><summary>Am I allowed to do this?</summary><p>It depends on where you live: tracking opens may require the recipient's consent. You run the server, so you are responsible for that.</p></details>
+      </div>
+    </section>
+
+    <section class="last">
+      <div class="wrap">
+        <h2>See what happens after Send</h2>
+        <p class="sub">The code is open. Read it, run it, change it.</p>
+        <a class="btn primary" href="https://github.com/MN-company/GlassyReply">Get it on GitHub</a>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap">
-      <span>GlassyReply by Paolo Gobber</span>
-      <span>Tracking opens may require consent where you live.</span>
-    </div>
-  </footer>
+  <footer><div class="wrap"><span>GlassyReply by Paolo Gobber</span><a href="https://github.com/MN-company/GlassyReply/blob/main/LICENSE">License</a></div></footer>
 </body>
 </html>
