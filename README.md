@@ -1,12 +1,6 @@
 # GlassyReply
 
-[![GitHub Pages](https://img.shields.io/badge/demo-live-2ea44f?style=for-the-badge&logo=githubpages&logoColor=white)](https://mn-company.github.io/GlassyReply/)
-[![Python](https://img.shields.io/badge/Python-telegram%20bot-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Gmail](https://img.shields.io/badge/Gmail-API-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](https://developers.google.com/gmail/api)
-[![Telegram](https://img.shields.io/badge/Telegram-inline%20actions-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://core.telegram.org/bots)
-[![Gemini](https://img.shields.io/badge/Gemini-draft%20replies-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
-[![Pixel Tracking](https://img.shields.io/badge/Pixel%20tracking-reply%20telemetry-62d9ff?style=for-the-badge)](docs/pixel-tracker-research.md)
-[![Cloudflare](https://img.shields.io/badge/Cloudflare-optional%20worker-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
+[![Website](https://img.shields.io/badge/website-live-2ea44f?style=for-the-badge)](https://glassyreply.vercel.app)
 [![License](https://img.shields.io/github/license/MN-company/GlassyReply?style=for-the-badge)](LICENSE)
 
 **Know when your Gmail messages are opened. Your own server, no signature, no third party.**
@@ -93,8 +87,6 @@ judged together with the time since sending (`tracker/src/classify.ts` and
 - Apple Mail Privacy Protection downloads everything, so it is never an open.
 - Your own views are detected in Gmail and discarded.
 - A reply, seen when Gmail shows the thread, overrides everything else.
-
-The sources are in [docs/pixel-tracker-research.md](docs/pixel-tracker-research.md).
 
 ## Limits
 
@@ -298,7 +290,6 @@ npm run worker:check
 - `tg_email.py`: bot runtime, Gmail wrapper, Quart server, SQLite state
 - `src/index.ts`: optional Cloudflare Worker telemetry route
 - `scripts/pixel_smoke_test.py`: local telemetry smoke-test helpers
-- `docs/pixel-tracker-research.md`: notes on email-client tracking limits
 
 ## Security notes
 
